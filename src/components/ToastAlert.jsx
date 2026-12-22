@@ -28,7 +28,7 @@ export default function ToastAlert({ toast }) {
                 toast?.variant === 'danger' ? 'text-red-400' : 'text-cyan-400'
               }`}
             >
-              {toast?.badge || 'Base SQLite Actualizada'}
+              {toast?.badge || 'Base Firestore Actualizada'}
             </span>
             <span className="text-[10px] font-mono text-emerald-400">PERMANENTE</span>
           </div>

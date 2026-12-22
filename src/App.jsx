@@ -59,7 +59,7 @@ export default function App() {
       setIncidents(items);
     } catch (err) {
       setDbConnected(false);
-      triggerToast('Error de Base de Datos', 'No se pudo conectar con SQLite', err.message, 'danger');
+      triggerToast('Error de Base de Datos', 'No se pudo conectar con Firestore', err.message, 'danger');
     } finally {
       setLoading(false);
     }
@@ -129,7 +129,7 @@ export default function App() {
       await deleteIncidentApi(item.id);
       setIncidents(prev => prev.filter(x => x.id !== item.id));
       triggerToast(
-        'Parte Eliminado de SQLite',
+        'Parte Eliminado de Firestore',
         `${item.sumario} • ${item.tipo}`,
         `${item.comisaria} • Registro borrado permanentemente`,
         'danger'
@@ -149,7 +149,7 @@ export default function App() {
         setEditingIncident(null);
         handleFocusSpot(updated.lat, updated.lng, 15);
         triggerToast(
-          'Parte Actualizado en SQLite',
+          'Parte Actualizado en Firestore',
           `${updated.sumario} • ${updated.tipo}`,
           `${updated.comisaria} • ${updated.oficial}`
         );
@@ -160,7 +160,7 @@ export default function App() {
         setFilters(INITIAL_FILTERS);
         handleFocusSpot(created.lat, created.lng, 15);
         triggerToast(
-          'Parte Guardado en SQLite',
+          'Parte Guardado en Firestore',
           `${created.sumario} • ${created.tipo}`,
           `${created.comisaria} • ${created.oficial}`
         );

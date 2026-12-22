@@ -130,7 +130,7 @@ export default function RightPanel({
         <div className="space-y-2.5 overflow-y-auto max-h-[360px] pr-1">
           {loading ? (
             <div className="text-xs text-slate-400 p-4 text-center font-mono">
-              Cargando registros desde SQLite...
+              Cargando registros desde Firestore...
             </div>
           ) : incidents.length === 0 ? (
             <div className="text-xs text-slate-500 italic p-3 text-center">

@@ -46,3 +46,45 @@ Al tratarse de un prototipo autocontenido, no requiere instalar paquetes ni conf
    ```bash
    git clone [https://github.com/tu-usuario/sip-lomas-heatmap.git](https://github.com/tu-usuario/sip-lomas-heatmap.git)
    cd sip-lomas-heatmap
+   ```
+
+---
+
+## Firebase Hosting
+
+La configuración incluida publica únicamente el frontend compilado de Vite.
+
+1. Iniciar sesión y seleccionar el proyecto de Firebase:
+   ```bash
+   npx firebase-tools login
+   npx firebase-tools use --add
+   ```
+2. Previsualizar:
+   ```bash
+   npm run firebase:serve
+   ```
+3. Desplegar:
+   ```bash
+   npm run firebase:deploy
+   ```
+
+Firebase Hosting no ejecuta el servidor Express ni el archivo SQLite de `server/`.
+
+## Firestore
+
+El frontend usa Firebase Authentication y Firestore directamente. La colección utilizada es `incidents`.
+
+Antes del primer uso:
+
+1. Habilitar Firestore Database en Firebase Console.
+2. En Authentication → Sign-in method, habilitar **Anonymous**.
+3. Desplegar las reglas:
+   ```bash
+   npm run firebase:deploy:firestore
+   ```
+4. Desplegar frontend y reglas:
+   ```bash
+   npm run firebase:deploy
+   ```
+
+Las reglas actuales permiten lectura y escritura a usuarios autenticados. El sistema utiliza autenticación anónima como paso inicial, por lo que este acceso debe reemplazarse por usuarios/roles antes de un uso institucional.

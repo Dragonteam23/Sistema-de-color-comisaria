@@ -7,6 +7,7 @@ import {
   MODALIDADES,
   PRESET_CORNERS,
   QUICK_TAGS,
+  inferBarrioFromCoords,
   inferFranjaFromDatetime
 } from '../constants/tacticalData';
 
@@ -49,6 +50,8 @@ export default function ReportDrawer({
   const [franja, setFranja] = useState(() => inferFranjaFromDatetime(getCurrentLocalIso()));
   const [observaciones, setObservaciones] = useState('');
   const [formError, setFormError] = useState('');
+  const [addressStatus, setAddressStatus] = useState('');
+  const [locatingAddress, setLocatingAddress] = useState(false);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -116,6 +119,52 @@ export default function ReportDrawer({
     onFocusCoords(found.lat, found.lng, 15);
   };
 
+  const handleLocateAddress = async () => {
+    const address = interseccion.trim();
+    if (!address) {
+      setAddressStatus('Ingresá una calle o intersección para ubicarla.');
+      return;
+    }
+
+    setLocatingAddress(true);
+    setAddressStatus('Buscando ubicación...');
+    try {
+      const params = new URLSearchParams({
+        q: `${address}, Lomas de Zamora, Buenos Aires, Argentina`,
+        format: 'jsonv2',
+        addressdetails: '1',
+        limit: '5',
+        countrycodes: 'ar',
+        viewbox: '-58.52,-34.69,-58.32,-34.84',
+        bounded: '1',
+        'accept-language': 'es'
+      });
+      const response = await fetch(`https://nominatim.openstreetmap.org/search?${params}`);
+      if (!response.ok) throw new Error('El servicio de ubicación no respondió.');
+      const results = await response.json();
+      if (!Array.isArray(results) || results.length === 0) {
+        setAddressStatus('No se encontró esa dirección. Probá con una calle/intersección más específica.');
+        return;
+      }
+
+      const lat = Number(results[0].lat);
+      const lng = Number(results[0].lon);
+      if (!Number.isFinite(lat) || !Number.isFinite(lng)) {
+        throw new Error('El servicio devolvió coordenadas inválidas.');
+      }
+
+      const inferredBarrio = inferBarrioFromCoords(lat, lng);
+      setBarrio(inferredBarrio);
+      onSyncCoords(lat, lng, false);
+      onFocusCoords(lat, lng, 17);
+      setAddressStatus(`Pin ubicado: ${results[0].display_name || address}`);
+    } catch (err) {
+      setAddressStatus(err.message || 'No se pudo ubicar la dirección.');
+    } finally {
+      setLocatingAddress(false);
+    }
+  };
+
   const toggleTag = tag => {
     setSelectedTags(prev => (prev.includes(tag) ? prev.filter(t => t !== tag) : [...prev, tag]));
   };
@@ -171,7 +220,7 @@ export default function ReportDrawer({
             </div>
             <div>
               <span className="text-[10px] font-mono uppercase tracking-widest text-cyan-400 block">
-                Guardia en Comisaría • {isEditing ? 'Edición en SQLite' : 'Carga Oficial'}
+                Guardia en Comisaría • {isEditing ? 'Edición en Firestore' : 'Carga Oficial'}
               </span>
               <h2 className="text-base font-bold text-white">
                 {isEditing ? `Editar Parte ${editingIncident.sumario}` : 'Registrar Parte / Incidente'}
@@ -257,6 +306,9 @@ export default function ReportDrawer({
                 <MapPin className="w-3.5 h-3.5" />
                 <span>2. Ubicación del Hecho</span>
               </div>
+            </div>
+
+            <div className="text-right">
               <span className="text-[11px] font-mono text-emerald-400 bg-emerald-950/70 px-2 py-0.5 rounded border border-emerald-800/50">
                 {pickCoords.lat}, {pickCoords.lng}
               </span>
@@ -315,14 +367,38 @@ export default function ReportDrawer({
               <label className="block text-[11px] font-mono text-slate-400 mb-1">
                 CALLE / INTERSECCIÓN EXACTA *
               </label>
-              <input
-                type="text"
-                required
-                value={interseccion}
-                onChange={e => setInterseccion(e.target.value)}
-                placeholder="Ej: Av. Meeks y Garibaldi"
-                className="w-full bg-tactical-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white focus:border-cyan-500 focus:outline-none"
-              />
+              <div className="flex gap-2">
+                <input
+                  type="text"
+                  required
+                  value={interseccion}
+                  onChange={e => {
+                    setInterseccion(e.target.value);
+                    setAddressStatus('');
+                  }}
+                  onKeyDown={e => {
+                    if (e.key === 'Enter') {
+                      e.preventDefault();
+                      handleLocateAddress();
+                    }
+                  }}
+                  placeholder="Ej: Av. Meeks y Garibaldi"
+                  className="min-w-0 flex-1 bg-tactical-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white focus:border-cyan-500 focus:outline-none"
+                />
+                <button
+                  type="button"
+                  onClick={handleLocateAddress}
+                  disabled={locatingAddress}
+                  className="shrink-0 px-3 py-2 rounded-lg border border-cyan-500/40 bg-cyan-500/15 text-cyan-300 text-[11px] font-mono font-bold hover:bg-cyan-500/25 disabled:opacity-50"
+                >
+                  {locatingAddress ? 'UBICANDO...' : 'UBICAR'}
+                </button>
+              </div>
+              {addressStatus && (
+                <p className="mt-1.5 text-[10px] leading-relaxed text-slate-400">
+                  {addressStatus}
+                </p>
+              )}
             </div>
           </div>
 

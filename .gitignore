@@ -3,4 +3,5 @@ dist/
 data/*.db
 data/*.db-wal
 data/*.db-shm
+.netlify/
 .DS_Store
