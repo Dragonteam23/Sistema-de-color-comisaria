@@ -68,8 +68,11 @@ La configuración incluida publica únicamente el frontend compilado de Vite.
    npm run firebase:deploy
    ```
 
+<<<<<<< HEAD
+=======
 Firebase Hosting no ejecuta el servidor Express ni el archivo SQLite de `server/`.
 
+>>>>>>> 52681a19ca43652110cdba67610e1bedb26c8e77
 ## Firestore
 
 El frontend usa Firebase Authentication y Firestore directamente. La colección utilizada es `incidents`.

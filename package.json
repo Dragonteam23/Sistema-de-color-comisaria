@@ -16,8 +16,6 @@
     "start": "node server/index.js"
   },
   "dependencies": {
-    "@netlify/blobs": "^11.1.15",
-    "@netlify/functions": "^7.1.1",
     "cors": "^2.8.5",
     "express": "^4.21.2",
     "firebase": "^13.5.1",

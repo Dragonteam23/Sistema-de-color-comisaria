@@ -40,7 +40,11 @@ export default function Header({ dbConnected, totalSaved, onOpenNewReport }) {
                 }`}
               >
                 <Database className="w-3 h-3" />
+<<<<<<< HEAD
+                {dbConnected ? `FIRESTORE (${totalSaved})` : 'SIN CONEXIÓN BD'}
+=======
                 {dbConnected ? `SQLITE PERMANENTE (${totalSaved})` : 'SIN CONEXIÓN BD'}
+>>>>>>> 52681a19ca43652110cdba67610e1bedb26c8e77
               </span>
             </div>
             <p className="text-[11px] text-slate-400 font-mono">
