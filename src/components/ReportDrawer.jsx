@@ -517,11 +517,7 @@ export default function ReportDrawer({
             <CheckCircle2 className="w-4 h-4" />
             <span>
               {saving
-<<<<<<< HEAD
                 ? 'GUARDANDO EN FIRESTORE...'
-=======
-                ? 'GUARDANDO EN SQLITE...'
->>>>>>> 52681a19ca43652110cdba67610e1bedb26c8e77
                 : isEditing
                   ? 'GUARDAR CAMBIOS EN BASE'
                   : 'ASENTAR PARTE EN SISTEMA'}
